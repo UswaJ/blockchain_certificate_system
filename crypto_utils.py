@@ -5,19 +5,48 @@
 class CryptoMath:
     @staticmethod
     def gcd(a, b):
-        pass 
+        while b:
+            a, b = b, a % b
+        return a
 
     @staticmethod
     def miller_rabin_test(n, k=5):
-        pass 
+        if n <= 1 or n == 4: return False
+        if n <= 3: return True
+        d = n - 1
+        while d % 2 == 0:
+            d //= 2
+        for _ in range(k):
+            a = 2 + random.randint(1, n - 4)
+            x = pow(a, d, n)
+            if x == 1 or x == n - 1:
+                continue
+            while d != n - 1:
+                x = (x * x) % n
+                d *= 2
+                if x == 1: return False
+                if x == n - 1: break
+            else:
+                return False
+        return True
 
     @staticmethod
     def generate_large_prime(bits=256):
-        pass 
+        while True:
+            num = random.getrandbits(bits)
+            if CryptoMath.miller_rabin_test(num):
+                return num
     
     @staticmethod
     def chinese_remainder_theorem(remainders, moduli):
-        pass 
+        total_product = 1
+        for x in moduli:
+            total_product *= x
+        result = 0
+        for a_i, n_i in zip(remainders, moduli):
+            p = total_product // n_i
+            result += a_i * pow(p, -1, n_i) * p
+        return result % total_product
 
 class ElGamal:
     def __init__(self, key_size=256):
