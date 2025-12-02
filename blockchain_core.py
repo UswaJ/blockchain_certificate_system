@@ -4,13 +4,45 @@
 
 from crypto_utils import ElGamal, StreamCipher
 
+import os
+import hashlib
+import base64
+
 class AuthSystem:
     def __init__(self):
-        self.users = {} 
+        self.users = {}   # Dictionary to store username → {salt, hash}
 
     def register(self, username, password):
-        # Implement PBKDF2 logic
-        pass
+        # Check if username already exists
+        if username in self.users:
+            return False, "Username already exists"
+
+        # Create a random 16-byte salt
+        salt = os.urandom(16)
+
+        # Convert password to bytes
+        password_bytes = password.encode()
+
+        # Hash the password using PBKDF2-HMAC-SHA256
+        hash_bytes = hashlib.pbkdf2_hmac(
+            "sha256",       # Algorithm
+            password_bytes, # Password in bytes
+            salt,           # Random salt
+            100000          # Number of iterations
+        )
+
+        # Convert salt and hash to base64 strings (easy to store)
+        salt_b64 = base64.b64encode(salt).decode()
+        hash_b64 = base64.b64encode(hash_bytes).decode()
+
+        # Save user data
+        self.users[username] = {
+            "salt": salt_b64,
+            "hash": hash_b64
+        }
+
+        return True, "User registered successfully"
+
 
     def login(self, username, password):
         # Verify PBKDF2 logic
