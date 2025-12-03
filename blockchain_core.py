@@ -1,16 +1,39 @@
 # blockchain_core.py
 # Nisha Shakoor
-# Do not change function names!
 
 from crypto_utils import ElGamal, StreamCipher
 
+import os
+import hashlib
+import base64
+
 class AuthSystem:
     def __init__(self):
-        self.users = {} 
-
+        self.users = {}   
     def register(self, username, password):
-        # Implement PBKDF2 logic
-        pass
+        if username in self.users:
+            return False, "Username already exists"
+
+        salt = os.urandom(16)
+
+        
+        password_bytes = password.encode()
+        hash_bytes = hashlib.pbkdf2_hmac(
+            "sha256",       
+            password_bytes, 
+            salt,           
+            100000         
+        )
+
+        salt_b64 = base64.b64encode(salt).decode()
+        hash_b64 = base64.b64encode(hash_bytes).decode()
+
+        self.users[username] = {
+            "salt": salt_b64,
+            "hash": hash_b64
+        }
+
+        return True, "User registered successfully"
 
     def login(self, username, password):
         # Verify PBKDF2 logic
