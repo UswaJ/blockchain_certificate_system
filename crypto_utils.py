@@ -94,9 +94,64 @@ class DiffieHellmanSession:
         return derived_key
 
 class UniversityAuthority:
+   # --- LAB 11: ELGAMAL ENCRYPTION ---
+class ElGamal:
+    """
+    Implements ElGamal Public Key Cryptosystem (Lab 11).
+    Used to encrypt the AES Session Key.
+    """
+    def __init__(self, key_size=256):
+        self.p = CryptoMath.generate_large_prime(key_size)
+        self.g = random.randint(2, self.p - 1)
+        self.x = random.randint(1, self.p - 2)
+        self.h = pow(self.g, self.x, self.p)
+    
+    def encrypt_key(self, key_int):
+        y = random.randint(1, self.p - 2)
+        c1 = pow(self.g, y, self.p)
+        s = pow(self.h, y, self.p)
+        c2 = (key_int * s) % self.p
+        return c1, c2
+
+    def decrypt_key(self, c1, c2):
+        s = pow(c1, self.x, self.p)
+        s_inv = pow(s, -1, self.p)
+        return (c2 * s_inv) % self.p
+
+
+class UniversityAuthority:
+  
     def __init__(self, name):
-        # Generate ECC keys and Save X.509 .pem file here
-        pass
+        self.name = name
+        self.private_key = ec.generate_private_key(ec.SECP384R1(), default_backend())
+        self.public_key = self.private_key.public_key()
+        
+        subject = issuer = x509.Name([
+            x509.NameAttribute(NameOID.COUNTRY_NAME, u"PK"),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, u"COMSATS"),
+            x509.NameAttribute(NameOID.COMMON_NAME, name),
+        ])
+        
+        self.cert = x509.CertificateBuilder().subject_name(
+            subject
+        ).issuer_name(
+            issuer
+        ).public_key(
+            self.public_key
+        ).serial_number(
+            x509.random_serial_number()
+        ).not_valid_before(
+            datetime.datetime.utcnow()
+        ).not_valid_after(
+            datetime.datetime.utcnow() + datetime.timedelta(days=365)
+        ).add_extension(
+            x509.BasicConstraints(ca=True, path_length=None), critical=True,
+        ).sign(self.private_key, hashes.SHA512(), default_backend())
+
+        cert_filename = f"{name.replace(' ', '_')}.pem"
+        with open(cert_filename, "wb") as f:
+            f.write(self.cert.public_bytes(serialization.Encoding.PEM))
+            print(f" [PKI] X.509 Certificate generated: {cert_filename}")
 
     def sign_data(self, data_bytes):
-        pass # Return signature bytes
+        return self.private_key.sign(data_bytes, ec.ECDSA(hashes.SHA512()))
