@@ -62,21 +62,36 @@ class ElGamal:
 class StreamCipher:
     @staticmethod
     def encrypt(data, key, nonce):
-        pass # Return bytes
+        
+        return XSalsa20_xor(data.encode(), nonce, key)
 
     @staticmethod
     def decrypt(data, key, nonce):
-        pass # Return string
+        return XSalsa20_xor(data, nonce, key).decode()
+    @staticmethod
+  
 
 class DiffieHellmanSession:
+ 
     def __init__(self):
-        pass
+        self.parameters = dh.generate_parameters(generator=2, key_size=2048, backend=default_backend())
+        self.private_key = self.parameters.generate_private_key()
+        self.public_key = self.private_key.public_key()
 
     def get_public_bytes(self):
-        pass # Return bytes
+        return self.public_key.public_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PublicFormat.SubjectPublicKeyInfo
+        )
 
     def generate_shared_secret(self, peer_public_bytes):
-        pass # Return derived key bytes
+        peer_public_key = serialization.load_pem_public_key(peer_public_bytes, backend=default_backend())
+        shared_key = self.private_key.exchange(peer_public_key)
+        
+        digest = hashes.Hash(hashes.SHA256(), backend=default_backend())
+        digest.update(shared_key)
+        derived_key = digest.finalize() 
+        return derived_key
 
 class UniversityAuthority:
     def __init__(self, name):
