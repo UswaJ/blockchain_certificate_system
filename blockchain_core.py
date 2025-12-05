@@ -6,6 +6,7 @@ from crypto_utils import ElGamal, StreamCipher
 import os
 import hashlib
 import base64
+import json
 
 class AuthSystem:
     def __init__(self):
@@ -36,8 +37,24 @@ class AuthSystem:
         return True, "User registered successfully"
 
     def login(self, username, password):
-        # Verify PBKDF2 logic
-        pass 
+       if username not in self.users:
+         return False, "Invalid username"
+
+       stored_salt = base64.b64decode(self.users[username]["salt"])
+       stored_hash = base64.b64decode(self.users[username]["hash"])
+
+       entered_hash = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode(),
+        stored_salt,
+        100000
+    )
+
+       if entered_hash == stored_hash:
+        return True, "Login successful"
+       else:
+          return False, "Incorrect password"
+
 
 class Block:
     def __init__(self, index, timestamp, data, previous_hash, nonce=0):
@@ -48,13 +65,27 @@ class Block:
         self.nonce = nonce
         self.hash = self.calculate_hash()
 
-    def calculate_hash(self):
-        # Implement SHA-512
-        pass 
 
-    def mine_block(self, difficulty):
-        # Implement Proof of Work loop
-        pass
+def calculate_hash(self):
+    block_string = json.dumps({
+        "index": self.index,
+        "timestamp": self.timestamp,
+        "data": self.data,
+        "previous_hash": self.previous_hash,
+        "nonce": self.nonce
+    }, sort_keys=True).encode()
+
+    return hashlib.sha512(block_string).hexdigest()
+
+
+def mine_block(self, difficulty):
+       target = "0" * difficulty
+       while True:
+         self.hash = self.calculate_hash()
+         if self.hash.startswith(target):
+            break
+         self.nonce += 1
+
 
 class SecureBlockchain:
     def __init__(self):
@@ -65,7 +96,11 @@ class SecureBlockchain:
         self.enc_aes_key = None # Set this
 
     def create_genesis_block(self):
-        pass 
+      from datetime import datetime
+      genesis = Block(0, str(datetime.now()), "Genesis Block", "0")
+      genesis.mine_block(self.difficulty)
+      self.chain.append(genesis)
+
 
     def encrypt_degree_aes(self, plaintext):
         pass # Return encrypted bytes
