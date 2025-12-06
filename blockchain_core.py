@@ -2,11 +2,12 @@
 # Nisha Shakoor
 
 from crypto_utils import ElGamal, StreamCipher
-
+from datetime import datetime
 import os
 import hashlib
 import base64
 import json
+
 
 class AuthSystem:
     def __init__(self):
@@ -103,19 +104,47 @@ class SecureBlockchain:
 
 
     def encrypt_degree_aes(self, plaintext):
-        pass # Return encrypted bytes
+      nonce = os.urandom(16)
+      ciphertext = StreamCipher.encrypt(plaintext.encode(), self.aes_key, nonce)
+      return nonce + ciphertext
 
     def decrypt_degree_aes(self, ciphertext):
-        pass # Return decrypted string
+      nonce = ciphertext[:16]
+      data = ciphertext[16:]
+      return StreamCipher.decrypt(data, self.aes_key, nonce)
 
-    def add_block(self, student_name, degree, transcript, authority):
-        # 1. Encrypt Transcript (StreamCipher)
-        # 2. Encrypt Degree (AES)
-        # 3. Sign Data (authority.sign_data)
-        # 4. Create & Mine Block
-        # 5. Generate PDF
-        pass 
 
-    def generate_certificate_pdf(self, name, degree, block_hash, signature):
-        # Use FPDF here
-        pass
+   
+
+def add_block(self, student_name, degree, transcript, authority):
+    enc_transcript = StreamCipher.encrypt(transcript.encode(), self.aes_key, os.urandom(16))
+    enc_degree = self.encrypt_degree_aes(degree)
+    signature = authority.sign_data(student_name.encode() + degree.encode())
+
+    data = {
+        "student": student_name,
+        "degree": enc_degree.hex(),
+        "transcript": enc_transcript.hex(),
+        "signature": signature.hex()
+    }
+
+    index = len(self.chain)
+    previous_hash = self.chain[-1].hash if self.chain else "0"
+
+    block = Block(index, str(datetime.now()), data, previous_hash)
+    block.mine_block(self.difficulty)
+    self.chain.append(block)
+
+    self.generate_certificate_pdf(student_name, degree, block.hash, signature)
+    return block
+
+def generate_certificate_pdf(self, name, degree, block_hash, signature):
+    filename = f"{name}_certificate.txt"
+    with open(filename, "w") as f:
+        f.write("----- CERTIFICATE -----\n")
+        f.write(f"Student: {name}\n")
+        f.write(f"Degree: {degree}\n")
+        f.write(f"Block Hash: {block_hash}\n")
+        f.write(f"Signature: {signature}\n")
+        f.write("-----------------------\n")
+    return filename
