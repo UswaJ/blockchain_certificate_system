@@ -239,3 +239,55 @@ class KeyDistributionCenter:
         else:
             print(" [KDC] Auth Failed: Unknown Node.")
             return None
+
+class KeyLifecycleManager:
+    def __init__(self):
+        self.key_store = {}
+        self.key_expiry = {}
+    
+    def generate_and_store_key(self, key_id, algorithm="AES"):
+        # Generates a fresh key and sets a 1-hour expiration
+        if algorithm == "AES":
+            key = os.urandom(32)
+        elif algorithm == "Salsa20":
+            key = os.urandom(32)
+        
+        self.key_store[key_id] = key
+        self.key_expiry[key_id] = datetime.datetime.now() + datetime.timedelta(hours=1)
+        print(f" [Lifecycle] Key '{key_id}' Generated. Valid for 1 hour.")
+        return key
+
+    def rotate_key(self, key_id):
+        # Rotates the key (destroys old, creates new)
+        if key_id in self.key_store:
+            print(f" [Lifecycle] Rotating Key '{key_id}'...")
+            self.destroy_key(key_id)
+            return self.generate_and_store_key(key_id)
+
+    def destroy_key(self, key_id):
+        if key_id in self.key_store:
+            del self.key_store[key_id]
+            del self.key_expiry[key_id]
+            print(f" [Lifecycle] Key '{key_id}' DESTROYED/REVOKED.")
+
+class KeyDistributionCenter:
+    def __init__(self):
+        self.master_keys = {}
+        
+    def register_node(self, node_id, master_key):
+        self.master_keys[node_id] = master_key
+        
+    def request_session_ticket(self, initiator_id, target_id):
+        # Simulates KDC issuing a session ticket
+        if initiator_id in self.master_keys and target_id in self.master_keys:
+            session_key = os.urandom(32)
+            ticket = {
+                "session_key": session_key,
+                "valid_for": target_id,
+                "timestamp": str(datetime.datetime.now())
+            }
+            print(f" [KDC] Authenticated {initiator_id} & {target_id}. Issued Session Key.")
+            return ticket
+        else:
+            print(" [KDC] Auth Failed: Unknown Node.")
+            return None
