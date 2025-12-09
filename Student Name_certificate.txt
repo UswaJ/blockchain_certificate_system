@@ -1,0 +1,6 @@
+----- CERTIFICATE -----
+Student: Student Name
+Degree: Degree Title
+Block Hash: 0007e9d080aa5cfad8af3bf519a0d743f2fcd82c5fa4c463f3ec995737aa879700009e41242c919419baa69a5934f9acc832af6c735f4fb34b2854819120d8cc
+Signature: b'\xe3\xda\xa5\xd4A\xe2~C|\xa2{\x86\x97\x9eF\x15|\x94\xc5\xd8\xc8\xef\xd4~=-  \x85t9O2=\xd7\xa3\xa3\x1c\xb9-\xb6\xeb\xf8\x80\xe0$\\KG\xb9\xfc\r$\r\x9d\xb3\xdc\xc3>\r\xfb;\xe4V'
+-----------------------

@@ -65,36 +65,33 @@ class Block:
         self.previous_hash = previous_hash
         self.nonce = nonce
         self.hash = self.calculate_hash()
+    def calculate_hash(self):
+        block_string = json.dumps({
+            "index": self.index,
+            "timestamp": self.timestamp,
+            "data": self.data,
+            "previous_hash": self.previous_hash,
+            "nonce": self.nonce
+        }, sort_keys=True).encode()
 
+        return hashlib.sha512(block_string).hexdigest()
 
-def calculate_hash(self):
-    block_string = json.dumps({
-        "index": self.index,
-        "timestamp": self.timestamp,
-        "data": self.data,
-        "previous_hash": self.previous_hash,
-        "nonce": self.nonce
-    }, sort_keys=True).encode()
-
-    return hashlib.sha512(block_string).hexdigest()
-
-
-def mine_block(self, difficulty):
-       target = "0" * difficulty
-       while True:
-         self.hash = self.calculate_hash()
-         if self.hash.startswith(target):
-            break
-         self.nonce += 1
+    def mine_block(self, difficulty):
+        target = "0" * difficulty
+        while True:
+            self.hash = self.calculate_hash()
+            if self.hash.startswith(target):
+                break
+            self.nonce += 1
 
 
 class SecureBlockchain:
     def __init__(self):
         self.chain = []
         self.difficulty = 3
-        self.aes_key = None # Set this
-        self.elgamal = None # Set this
-        self.enc_aes_key = None # Set this
+        self.aes_key = os.urandom(32)
+        self.elgamal = ElGamal()
+        self.enc_aes_key = None
 
     def create_genesis_block(self):
       from datetime import datetime
@@ -104,47 +101,47 @@ class SecureBlockchain:
 
 
     def encrypt_degree_aes(self, plaintext):
-      nonce = os.urandom(16)
-      ciphertext = StreamCipher.encrypt(plaintext.encode(), self.aes_key, nonce)
-      return nonce + ciphertext
+        nonce = os.urandom(16)
+        ciphertext = StreamCipher.encrypt(plaintext, self.aes_key, nonce)
+        return nonce + ciphertext
 
     def decrypt_degree_aes(self, ciphertext):
-      nonce = ciphertext[:16]
-      data = ciphertext[16:]
-      return StreamCipher.decrypt(data, self.aes_key, nonce)
+        nonce = ciphertext[:16]
+        data = ciphertext[16:]
+        return StreamCipher.decrypt(data, self.aes_key, nonce)
 
 
    
 
-def add_block(self, student_name, degree, transcript, authority):
-    enc_transcript = StreamCipher.encrypt(transcript.encode(), self.aes_key, os.urandom(16))
-    enc_degree = self.encrypt_degree_aes(degree)
-    signature = authority.sign_data(student_name.encode() + degree.encode())
+    def add_block(self, student_name, degree, transcript, authority):
+        enc_transcript = StreamCipher.encrypt(transcript, self.aes_key, os.urandom(16))
+        enc_degree = self.encrypt_degree_aes(degree)
+        signature = authority.sign_data(student_name.encode() + degree.encode())
 
-    data = {
-        "student": student_name,
-        "degree": enc_degree.hex(),
-        "transcript": enc_transcript.hex(),
-        "signature": signature.hex()
-    }
+        data = {
+            "student": student_name,
+            "degree": enc_degree.hex(),
+            "transcript": enc_transcript.hex(),
+            "signature": signature.hex() if isinstance(signature, (bytes, bytearray)) else str(signature)
+        }
 
-    index = len(self.chain)
-    previous_hash = self.chain[-1].hash if self.chain else "0"
+        index = len(self.chain)
+        previous_hash = self.chain[-1].hash if self.chain else "0"
 
-    block = Block(index, str(datetime.now()), data, previous_hash)
-    block.mine_block(self.difficulty)
-    self.chain.append(block)
+        block = Block(index, str(datetime.now()), data, previous_hash)
+        block.mine_block(self.difficulty)
+        self.chain.append(block)
 
-    self.generate_certificate_pdf(student_name, degree, block.hash, signature)
-    return block
+        self.generate_certificate_pdf(student_name, degree, block.hash, signature)
+        return block
 
-def generate_certificate_pdf(self, name, degree, block_hash, signature):
-    filename = f"{name}_certificate.txt"
-    with open(filename, "w") as f:
-        f.write("----- CERTIFICATE -----\n")
-        f.write(f"Student: {name}\n")
-        f.write(f"Degree: {degree}\n")
-        f.write(f"Block Hash: {block_hash}\n")
-        f.write(f"Signature: {signature}\n")
-        f.write("-----------------------\n")
-    return filename
+    def generate_certificate_pdf(self, name, degree, block_hash, signature):
+        filename = f"{name}_certificate.txt"
+        with open(filename, "w") as f:
+            f.write("----- CERTIFICATE -----\n")
+            f.write(f"Student: {name}\n")
+            f.write(f"Degree: {degree}\n")
+            f.write(f"Block Hash: {block_hash}\n")
+            f.write(f"Signature: {signature}\n")
+            f.write("-----------------------\n")
+        return filename
