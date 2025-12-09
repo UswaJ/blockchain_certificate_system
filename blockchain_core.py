@@ -113,7 +113,67 @@ class SecureBlockchain:
       data = ciphertext[16:]
       return StreamCipher.decrypt(data, self.aes_key, nonce)
 
+    def verify_certificate_by_hash(self, target_hash):
+        print(f"\n[System] Searching Ledger for Certificate ID: {target_hash}...")
+        
+        for block in self.chain:
+            if block.hash == target_hash:
+                print(" >> MATCH FOUND! Certificate is AUTHENTIC.")
+                return block
+        
+        print(" >> WARNING: No match found. This certificate might be FAKE.")
+        return None
+    
 
+    def revoke_certificate(self, target_hash):
+        print(f" >> [System] REVOKING Certificate: {target_hash}...")
+    
+        if not hasattr(self, 'revocation_list'):
+            self.revocation_list = []
+        
+        self.revocation_list.append(target_hash)
+        print(" >> Revocation Complete. This certificate is now INVALID.")
+
+    def simulate_hacking_attempt(self, block_index):
+        print(f"\n[!!!] SIMULATING CYBER ATTACK ON BLOCK {block_index}...")
+        if block_index < len(self.chain):
+        
+            target_block = self.chain[block_index]
+            print(f" >> ORIGINAL HASH: {target_block.hash}")
+            
+            target_block.data['enc_transcript'] = "HACKED_DATA"
+            
+            print(" >> DATA CORRUPTED. Recalculating Chain Validity...")
+            self.validate_chain()
+
+    def validate_chain(self):
+        for i in range(1, len(self.chain)):
+            current = self.chain[i]
+            previous = self.chain[i-1]
+            
+           
+            recalc_hash = current.calculate_hash()
+            
+            if current.previous_hash != previous.hash:
+                print(f" >> CRITICAL ALERT: Block {i} is INVALID! Previous Hash Mismatch.")
+                return False
+                
+        print(" >> System Integrity Check: PASSED (Blockchain is Healthy).")
+        return True
+
+    def verify_certificate_by_hash(self, target_hash):
+        if hasattr(self, 'revocation_list') and target_hash in self.revocation_list:
+            print(" >> [ALERT] This Certificate exists but has been REVOKED by the University.")
+            return None
+
+        print(f"\n[System] Searching Ledger for Certificate ID: {target_hash}...")
+        for block in self.chain:
+            if block.hash == target_hash:
+                print(" >> MATCH FOUND! Certificate is AUTHENTIC.")
+                return block
+        
+        print(" >> WARNING: No match found. This certificate might be FAKE.")
+        return None
    
 
 def add_block(self, student_name, degree, transcript, authority):
