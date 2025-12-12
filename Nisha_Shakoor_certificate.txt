@@ -1,6 +1,0 @@
------ CERTIFICATE -----
-Student: Nisha Shakoor
-Degree: BS Software Engineering
-Block Hash: 00003ee16d169b209ab3abe8db9a540f4ab75de996d5e0103919344ce6863d630046f1db6fccb650bd527e8cc68f79493eb0643c13578c11207d1968eeb53bb2
-Signature: 33a2959765fed5bc4c1e5add5745b6aaaffa690089794d3a197cccdab9819c446ba52769be4df7419869c5128a2aac2a149a346795f3de6ee9cdcb50c369b745
------------------------

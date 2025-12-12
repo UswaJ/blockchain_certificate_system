@@ -1,6 +1,0 @@
------ CERTIFICATE -----
-Student: Daniyal
-Degree: CS
-Block Hash: 0006b8af47f03b1ab67c7537a3c7b1c09452412a66f8c1157b36879b4aa6f3b585968462e07f29adcac90b51ed641ae2d4c007fbf502e72bd58a9e600fee3b57
-Signature: 5e716442f26651aa4e3fd952f7ebf4b49b6c82d7a7e0d18f3d3ffac3f10fdb6ac539b273ee0eaba8f8f088cfb7fc8402fe23dd12befbaa04207d5e2ecc3de172
------------------------
