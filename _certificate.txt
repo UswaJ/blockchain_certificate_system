@@ -1,0 +1,6 @@
+----- CERTIFICATE -----
+Student: 
+Degree: 
+Block Hash: 000c9535034eeeeb518ab17f2acef908871850f2355fc882c3d2579a0bda449ac05d6d651215d0ea5417e031b65801ba57e6fc3cac10dcf6607b3a86dceef8e3
+Signature: 5d1ef44be5a8656d8c632339bc058eaed43010e2eb9c1f968397644d3001bc459f043c3bd12d6294b2fcb797a637ac58083aa41c24e2f3b3ce6285d3f8648192
+-----------------------
