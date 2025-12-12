@@ -213,68 +213,117 @@ class SecureBlockchain:
         # --- PDF GENERATION CALL ---
         self.generate_certificate_pdf(student_name, degree, new_block.hash, signature.hex())
 
-    # --- NEW: PROFESSIONAL PDF GENERATOR ---
+   # --- UPGRADED: PREMIUM CERTIFICATE GENERATOR ---
     def generate_certificate_pdf(self, name, degree, block_hash, signature):
         try:
             pdf = FPDF(orientation='L', unit='mm', format='A4')
             pdf.add_page()
             
-            # 1. Professional Border
-            pdf.set_line_width(1.5)
-            pdf.rect(10, 10, 277, 190) # Outer Border
-            pdf.set_line_width(0.5)
-            pdf.rect(12, 12, 273, 186) # Inner Border
+            # --- COLORS & DIMENSIONS ---
+            navy_blue = (0, 51, 102)
+            gold_color = (218, 165, 32)
+            width = 297
+            height = 210
             
-            # 2. University Header
-            pdf.set_font("Arial", 'B', 30)
+            # 1. ORNAMENTAL BORDERS
+            # Outer Thick Border (Navy)
+            pdf.set_draw_color(*navy_blue)
+            pdf.set_line_width(3)
+            pdf.rect(5, 5, width-10, height-10)
+            
+            # Inner Thin Border (Gold)
+            pdf.set_draw_color(*gold_color)
+            pdf.set_line_width(1)
+            pdf.rect(8, 8, width-16, height-16)
+            
+            # 2. UNIVERSITY HEADER
+            # Logo (tries to load 'logo.png' if it exists)
+            if os.path.exists("logo.png"):
+                pdf.image("logo.png", x=20, y=20, w=30)
+            
             pdf.ln(15)
-            pdf.cell(0, 20, "COMSATS University Islamabad", ln=True, align='C')
+            pdf.set_font("Times", 'B', 36)
+            pdf.set_text_color(*navy_blue)
+            pdf.cell(0, 15, "COMSATS University Islamabad", ln=True, align='C')
             
-            # 3. Subtitle
-            pdf.set_font("Arial", size=16)
-            pdf.set_text_color(100, 100, 100) # Grey color
-            pdf.cell(0, 10, "OFFICIAL BLOCKCHAIN CREDENTIAL", ln=True, align='C')
-            pdf.ln(20)
+            pdf.set_font("Arial", 'B', 12)
+            pdf.set_text_color(*gold_color)
+            pdf.cell(0, 10, "EXCELLENCE IN EDUCATION - SECURED BY BLOCKCHAIN", ln=True, align='C')
+            pdf.ln(15)
             
-            # 4. Student Details
+            # 3. MAIN BODY
             pdf.set_text_color(0, 0, 0)
-            pdf.set_font("Arial", 'I', 20)
-            pdf.cell(0, 10, "This is to certify that", ln=True, align='C')
+            pdf.set_font("Times", 'I', 18)
+            pdf.cell(0, 10, "This is to officially certify that", ln=True, align='C')
             pdf.ln(5)
             
-            pdf.set_font("Arial", 'B', 40)
-            pdf.set_text_color(0, 51, 102) # Dark Blue
-            pdf.cell(0, 25, name, ln=True, align='C')
+            # Student Name (Large & Bold)
+            pdf.set_font("Helvetica", 'B', 40)
+            pdf.set_text_color(40, 40, 40) # Dark Grey
+            pdf.cell(0, 20, name.upper(), ln=True, align='C')
             
+            # Decorative Line under name
+            pdf.set_draw_color(150, 150, 150)
+            pdf.set_line_width(0.5)
+            pdf.line(70, pdf.get_y(), 227, pdf.get_y())
+            pdf.ln(8)
+
+            pdf.set_font("Times", '', 16)
             pdf.set_text_color(0, 0, 0)
-            pdf.set_font("Arial", size=18)
-            pdf.cell(0, 15, "has been successfully awarded the degree of", ln=True, align='C')
+            pdf.cell(0, 10, "Has successfully fulfilled all requirements for the degree of", ln=True, align='C')
             
-            pdf.set_font("Arial", 'B', 25)
-            pdf.cell(0, 15, degree, ln=True, align='C')
+            # Degree Title (Navy Blue)
+            pdf.set_font("Times", 'B', 28)
+            pdf.set_text_color(*navy_blue)
+            pdf.cell(0, 18, degree, ln=True, align='C')
             
-            # 5. Footer (Technical Proof)
-            pdf.ln(25)
-            pdf.set_font("Courier", size=8)
-            pdf.set_text_color(80, 80, 80)
-            pdf.cell(0, 5, "CRYPTOGRAPHIC PROOF OF AUTHENTICITY:", ln=True, align='L')
-            pdf.multi_cell(0, 5, f"BLOCK HASH: {block_hash}\nSIGNATURE: {signature[:100]}...")
+            pdf.set_font("Arial", '', 12)
+            pdf.set_text_color(0, 0, 0)
+            pdf.cell(0, 10, f"Issued on: {time.strftime('%B %d, %Y')}", ln=True, align='C')
             
-            # 6. QR Code Generation
+            # 4. FOOTER & VALIDATION
+            # Move to bottom section
+            pdf.set_y(150)
+            
+            # QR Code (Bottom Left)
             qr = qrcode.make(block_hash)
             qr.save("temp_qr.png")
-            # Place QR Code at bottom right
-            pdf.image("temp_qr.png", x=235, y=145, w=35)
+            pdf.image("temp_qr.png", x=25, y=145, w=35)
             
-            # 7. Output File
-            filename = f"{name.replace(' ', '_')}_SecureCert.pdf"
+            # Verification Text (Next to QR)
+            pdf.set_xy(65, 150)
+            pdf.set_font("Arial", 'B', 10)
+            pdf.cell(0, 5, "DIGITAL VERIFICATION:", ln=True)
+            pdf.set_font("Courier", size=7)
+            pdf.set_text_color(80, 80, 80)
+            pdf.set_x(65)
+            # Split hash into two lines to fit
+            pdf.multi_cell(110, 4, f"Hash ID: {block_hash}\nSig: {signature[:60]}...")
+            
+            # 5. SIGNATURES (Bottom Right)
+            pdf.set_draw_color(0, 0, 0)
+            pdf.set_line_width(0.5)
+            
+            # Dean Signature Line
+            pdf.line(210, 160, 270, 160)
+            pdf.set_xy(210, 162)
+            pdf.set_font("Times", 'I', 12)
+            pdf.set_text_color(0, 0, 0)
+            pdf.cell(60, 5, "Dean of Faculty", align='C')
+            
+            # Registrar Signature Line
+            pdf.line(210, 180, 270, 180)
+            pdf.set_xy(210, 182)
+            pdf.cell(60, 5, "University Registrar", align='C')
+
+            # 6. OUTPUT
+            filename = f"{name.replace(' ', '_')}_Degree.pdf"
             pdf.output(filename)
-            print(f" >> [SUCCESS] Generated Official PDF: {filename}")
+            print(f" >> [SUCCESS] Generated Premium Certificate: {filename}")
             
-            # Clean up temp file
+            # Cleanup
             if os.path.exists("temp_qr.png"):
                 os.remove("temp_qr.png")
             
         except Exception as e:
             print(f" >> [Error] PDF Generation Failed: {e}")
-            print("    (Did you forget to run 'pip install fpdf qrcode'?)")
