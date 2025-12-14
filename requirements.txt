@@ -1,0 +1,7 @@
+cryptography
+pycryptodome
+fpdf
+qrcode
+streamlit
+pandas
+colorama

@@ -1,6 +1,3 @@
-# blockchain_core.py
-# Nisha Shakoor
-
 import hashlib
 import time
 import os
@@ -10,17 +7,13 @@ from fpdf import FPDF
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives import padding as sym_padding
 from cryptography.hazmat.backends import default_backend
-
-# Import your advanced crypto tools
 from crypto_utils import ElGamal, StreamCipher, KeyLifecycleManager
 
-# --- LAB 6: AUTHENTICATION ---
 class AuthSystem:
     def __init__(self):
         self.users = {} 
 
     def register(self, username, password):
-        # Simulation of Salted Hash Registration
         salt = os.urandom(16)
         key = hashlib.pbkdf2_hmac('sha512', password.encode(), salt, 200000)
         self.users[username] = {
@@ -34,14 +27,12 @@ class AuthSystem:
             salt = bytes.fromhex(self.users[username]['salt'])
             stored_key = self.users[username]['key']
             
-            # Verify Hash
             new_key = hashlib.pbkdf2_hmac('sha512', password.encode(), salt, 200000).hex()
             
             if new_key == stored_key:
                 return True
         return False
 
-# --- LAB 7: BLOCKCHAIN STRUCTURE ---
 class Block:
     def __init__(self, index, timestamp, data, previous_hash, nonce=0):
         self.index = index
@@ -52,7 +43,6 @@ class Block:
         self.hash = self.calculate_hash()
 
     def calculate_hash(self):
-        # Create a giant string of all block data
         block_string = json.dumps(self.data, sort_keys=True) + str(self.index) + str(self.timestamp) + str(self.previous_hash) + str(self.nonce)
         return hashlib.sha512(block_string.encode()).hexdigest()
 
@@ -67,27 +57,23 @@ class SecureBlockchain:
     def __init__(self):
         self.chain = []
         self.difficulty = 3
+        self.revocation_list = []
         
-        # --- KEY LIFECYCLE INTEGRATION ---
         self.key_manager = KeyLifecycleManager()
         self.key_id = "master_degree_key"
         self.aes_key = self.key_manager.generate_and_store_key(self.key_id, algorithm="AES")
         
-        self.iv = os.urandom(16)
         self.elgamal = ElGamal()
         self.enc_aes_key = self.elgamal.encrypt_key(int.from_bytes(self.aes_key, 'big'))
         
-        # Load from disk if available, else create genesis
         self.load_chain_from_disk()
 
     def create_genesis_block(self):
         return Block(0, time.time(), "Genesis Block", "0")
 
     def save_chain_to_disk(self):
-        """Saves the blockchain to a JSON file (Persistence)."""
         chain_data = []
         for block in self.chain:
-            # We must convert the Block object to a dictionary
             chain_data.append({
                 "index": block.index,
                 "timestamp": block.timestamp,
@@ -97,22 +83,33 @@ class SecureBlockchain:
                 "nonce": block.nonce
             })
         
+        data_packet = {
+            "chain": chain_data,
+            "revoked": self.revocation_list
+        }
+        
         try:
             with open("ledger.json", "w") as f:
-                json.dump(chain_data, f, indent=4)
-            print(" >> [System] Ledger Saved to 'ledger.json'.")
+                json.dump(data_packet, f, indent=4)
+            print(" >> [System] Ledger & Revocations Saved to 'ledger.json'.")
         except Exception as e:
             print(f" >> [Error] Saving Ledger Failed: {e}")
 
     def load_chain_from_disk(self):
-        """Loads the blockchain from JSON if it exists."""
         if os.path.exists("ledger.json"):
             try:
                 with open("ledger.json", "r") as f:
-                    data = json.load(f)
+                    file_data = json.load(f)
+                    
+                    if isinstance(file_data, list):
+                        raw_chain = file_data
+                        self.revocation_list = []
+                    else:
+                        raw_chain = file_data.get("chain", [])
+                        self.revocation_list = file_data.get("revoked", [])
+
                     self.chain = []
-                    for b_data in data:
-                        # Reconstruct Block Object
+                    for b_data in raw_chain:
                         blk = Block(b_data['index'], b_data['timestamp'], b_data['data'], b_data['previous_hash'], b_data['nonce'])
                         blk.hash = b_data['hash']
                         self.chain.append(blk)
@@ -129,26 +126,31 @@ class SecureBlockchain:
         self.enc_aes_key = self.elgamal.encrypt_key(int.from_bytes(self.aes_key, 'big'))
 
     def encrypt_degree_aes(self, plaintext):
+        iv = os.urandom(16)
         padder = sym_padding.PKCS7(128).padder()
         padded_data = padder.update(plaintext.encode()) + padder.finalize()
-        cipher = Cipher(algorithms.AES(self.aes_key), modes.CBC(self.iv), backend=default_backend())
+        cipher = Cipher(algorithms.AES(self.aes_key), modes.CBC(iv), backend=default_backend())
         encryptor = cipher.encryptor()
-        return encryptor.update(padded_data) + encryptor.finalize()
+        encrypted_data = encryptor.update(padded_data) + encryptor.finalize()
+        return iv + encrypted_data
 
     def decrypt_degree_aes(self, ciphertext):
-        cipher = Cipher(algorithms.AES(self.aes_key), modes.CBC(self.iv), backend=default_backend())
+        iv = ciphertext[:16]
+        actual_ciphertext = ciphertext[16:]
+        cipher = Cipher(algorithms.AES(self.aes_key), modes.CBC(iv), backend=default_backend())
         decryptor = cipher.decryptor()
-        padded_data = decryptor.update(ciphertext) + decryptor.finalize()
+        padded_data = decryptor.update(actual_ciphertext) + decryptor.finalize()
         unpadder = sym_padding.PKCS7(128).unpadder()
         return (unpadder.update(padded_data) + unpadder.finalize()).decode()
 
-    # --- REVOCATION & HACKER SIMULATION ---
     def revoke_certificate(self, target_hash):
         print(f" >> [System] REVOKING Certificate: {target_hash}...")
-        if not hasattr(self, 'revocation_list'):
-            self.revocation_list = []
-        self.revocation_list.append(target_hash)
-        print(" >> Revocation Complete. This certificate is now INVALID.")
+        if target_hash not in self.revocation_list:
+            self.revocation_list.append(target_hash)
+            self.save_chain_to_disk()
+            print(" >> Revocation Complete. This certificate is now INVALID.")
+        else:
+            print(" >> [Info] Certificate was already revoked.")
 
     def simulate_hacking_attempt(self, block_index):
         print(f"\n[!!!] SIMULATING CYBER ATTACK ON BLOCK {block_index}...")
@@ -170,7 +172,7 @@ class SecureBlockchain:
         return True
 
     def verify_certificate_by_hash(self, target_hash):
-        if hasattr(self, 'revocation_list') and target_hash in self.revocation_list:
+        if target_hash in self.revocation_list:
             print(" >> [ALERT] This Certificate exists but has been REVOKED.")
             return None
 
@@ -184,7 +186,7 @@ class SecureBlockchain:
         return None
 
     def add_block(self, student_name, degree, transcript, authority):
-        nonce = os.urandom(8) # PyCryptodome nonce
+        nonce = os.urandom(8)
         
         enc_transcript = StreamCipher.encrypt(transcript, self.aes_key, nonce)
         enc_degree = self.encrypt_degree_aes(degree)
@@ -207,47 +209,38 @@ class SecureBlockchain:
         new_block.mine_block(self.difficulty)
         self.chain.append(new_block)
         
-        # SAVE TO DISK IMMEDIATELY
         self.save_chain_to_disk()
         
-        # --- PDF GENERATION CALL ---
         self.generate_certificate_pdf(student_name, degree, new_block.hash, signature.hex())
 
-   # --- UPGRADED: PREMIUM CERTIFICATE GENERATOR ---
-   # --- REAL PDF GENERATOR ---
     def generate_certificate_pdf(self, name, degree, block_hash, signature):
         try:
-            # Create PDF object
             pdf = FPDF(orientation='L', unit='mm', format='A4')
             pdf.add_page()
             
-            # Draw Borders (Navy Blue & Gold)
-            pdf.set_draw_color(0, 51, 102) # Navy
+            pdf.set_draw_color(0, 51, 102)
             pdf.set_line_width(3)
             pdf.rect(5, 5, 287, 200)
             
-            pdf.set_draw_color(218, 165, 32) # Gold
+            pdf.set_draw_color(218, 165, 32)
             pdf.set_line_width(1)
             pdf.rect(8, 8, 281, 194)
             
-            # Header
             pdf.set_font("Arial", 'B', 30)
             pdf.ln(20)
             pdf.cell(0, 20, "COMSATS University Islamabad", ln=True, align='C')
             
-            # Sub-header
             pdf.set_font("Arial", 'I', 14)
             pdf.set_text_color(100, 100, 100)
             pdf.cell(0, 10, "OFFICIAL BLOCKCHAIN CREDENTIAL", ln=True, align='C')
             
-            # Student Details
             pdf.ln(20)
             pdf.set_text_color(0, 0, 0)
             pdf.set_font("Arial", '', 18)
             pdf.cell(0, 10, "This is to certify that", ln=True, align='C')
             
             pdf.set_font("Arial", 'B', 40)
-            pdf.set_text_color(0, 51, 102) # Navy Blue
+            pdf.set_text_color(0, 51, 102)
             pdf.cell(0, 25, name, ln=True, align='C')
             
             pdf.set_text_color(0, 0, 0)
@@ -257,26 +250,21 @@ class SecureBlockchain:
             pdf.set_font("Arial", 'B', 25)
             pdf.cell(0, 15, degree, ln=True, align='C')
             
-            # QR Code & Hash (Bottom)
             pdf.set_y(150)
             
-            # Generate QR
             qr = qrcode.make(block_hash)
             qr.save("temp_qr.png")
             pdf.image("temp_qr.png", x=230, y=145, w=35)
             
-            # Print Hash
             pdf.set_xy(20, 160)
             pdf.set_font("Courier", size=8)
             pdf.set_text_color(80, 80, 80)
             pdf.multi_cell(180, 5, f"BLOCKCHAIN HASH:\n{block_hash}\n\nSIGNATURE:\n{signature[:60]}...")
             
-            # Save File
             filename = f"{name.replace(' ', '_')}_Degree.pdf"
             pdf.output(filename)
             print(f" >> [SUCCESS] Generated Official PDF: {filename}")
             
-            # Cleanup
             if os.path.exists("temp_qr.png"):
                 os.remove("temp_qr.png")
                 

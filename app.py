@@ -10,14 +10,12 @@ from streamlit_lottie import st_lottie
 from blockchain_core import AuthSystem, SecureBlockchain
 from crypto_utils import UniversityAuthority
 
-# --- PAGE CONFIGURATION ---
 st.set_page_config(
     page_title="CERTCHAIN_TERMINAL_V4",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# --- ROBUST ANIMATION LOADER ---
 def load_lottie_url(url):
     try:
         r = requests.get(url, timeout=2)
@@ -26,20 +24,15 @@ def load_lottie_url(url):
     except:
         return None
 
-# Radar Animation for the sidebar
 lottie_radar = load_lottie_url("https://lottie.host/5a67b570-5883-4eb0-a03e-86009852029c/M0aHj4Gz2t.json")
 
-# --- CSS: THE "BLACK OPS" THEME ---
 st.markdown("""
 <style>
-    /* GLOBAL RESET */
     .stApp {
         background-color: #000000;
         color: #00ff41;
         font-family: 'Courier New', monospace;
     }
-
-    /* HEADERS */
     h1, h2, h3 {
         color: #00ff41 !important;
         text-transform: uppercase;
@@ -47,16 +40,12 @@ st.markdown("""
         padding-bottom: 5px;
         letter-spacing: 2px;
     }
-
-    /* INPUT FIELDS */
     .stTextInput>div>div>input, .stTextArea>div>div>textarea, .stNumberInput>div>div>input {
         background-color: #0d0d0d;
         color: #00ff41;
         border: 1px solid #333;
         font-family: 'Courier New', monospace;
     }
-
-    /* BUTTONS - HARD EDGES */
     .stButton>button {
         background-color: #000;
         color: #00ff41;
@@ -71,8 +60,6 @@ st.markdown("""
         color: #000;
         box-shadow: 0 0 15px #00ff41;
     }
-
-    /* TABS */
     button[data-baseweb="tab"] {
         color: #444;
         font-family: 'Courier New', monospace;
@@ -81,22 +68,18 @@ st.markdown("""
         color: #00ff41;
         border-bottom: 2px solid #00ff41;
     }
-
-    /* HIDE STREAMLIT BRANDING */
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {visibility: hidden;}
 </style>
 """, unsafe_allow_html=True)
 
-# --- INITIALIZE STATE ---
 if 'chain' not in st.session_state:
     st.session_state['chain'] = SecureBlockchain()
     st.session_state['auth'] = UniversityAuthority("CUI_ROOT_CA")
     st.session_state['logged_in'] = False
     st.session_state['network_stats'] = pd.DataFrame(np.random.randn(20, 1), columns=['TRAFFIC'])
 
-# --- SIDEBAR: SYSTEM TELEMETRY ---
 with st.sidebar:
     st.markdown("### :: SYSTEM_TELEMETRY ::")
     if lottie_radar:
@@ -123,7 +106,6 @@ with st.sidebar:
     else:
         st.error("[!] DISCONNECTED")
 
-# --- LOGIN SEQUENCE ---
 if not st.session_state['logged_in']:
     st.markdown("<br><br>", unsafe_allow_html=True)
     c1, c2, c3 = st.columns([1,2,1])
@@ -141,16 +123,12 @@ if not st.session_state['logged_in']:
                 st.session_state['logged_in'] = True
                 st.rerun()
 
-# --- MAIN OPERATIONS DASHBOARD ---
 else:
-    # 1. NETWORK TRAFFIC GRAPH
     st.markdown("### :: NETWORK_TRAFFIC_ANALYSIS ::")
     
-    # Update data
     new_data = pd.DataFrame(np.random.randn(1, 1), columns=['TRAFFIC'])
     st.session_state['network_stats'] = pd.concat([st.session_state['network_stats'], new_data]).tail(50)
     
-    # Render Graph (Green Line, No Background)
     fig = px.line(st.session_state['network_stats'], y='TRAFFIC', template="plotly_dark")
     fig.update_traces(line_color='#00ff41', line_width=1)
     fig.update_layout(
@@ -163,10 +141,8 @@ else:
     )
     st.plotly_chart(fig, use_container_width=True)
 
-    # 2. TABS (NOW 4 TABS!)
     tab1, tab2, tab3, tab4 = st.tabs(["[1] ISSUANCE", "[2] FORENSIC AUDIT", "[3] LEDGER", "[4] SECURITY OPS"])
 
-    # TAB 1: MINING
     with tab1:
         c1, c2 = st.columns([2, 1])
         with c1:
@@ -176,7 +152,6 @@ else:
             transcript = st.text_area("PAYLOAD_DATA_HEX")
             
             if st.button("EXECUTE MINING PROTOCOL"):
-                # Technical Progress Log
                 status_text = st.empty()
                 prog_bar = st.progress(0)
                 
@@ -193,7 +168,6 @@ else:
                     prog_bar.progress((i + 1) * 20)
                     time.sleep(0.4)
                 
-                # Backend Call
                 st.session_state['chain'].add_block(name, degree, transcript, st.session_state['auth'])
                 
                 st.success(f"SUCCESS: BLOCK APPENDED TO LEDGER FOR '{name.upper()}'")
@@ -206,7 +180,6 @@ else:
             st.text("INTEGRITY : SHA-512")
             st.text("DIFFICULTY: 0000 (ADAPTIVE)")
 
-    # TAB 2: VERIFICATION
     with tab2:
         st.markdown("#### >> BLOCK_INTEGRITY_SCAN")
         h = st.text_input("INPUT_BLOCK_HASH_ID")
@@ -222,7 +195,6 @@ else:
             else:
                 st.error(">> CRITICAL ALERT: HASH MISMATCH OR REVOKED")
 
-    # TAB 3: LEDGER
     with tab3:
         st.markdown("#### >> CHAIN_DATA_DUMP")
         data = []
@@ -235,25 +207,35 @@ else:
             })
         st.dataframe(pd.DataFrame(data), use_container_width=True)
 
-    # TAB 4: SECURITY (THE MISSING TAB!)
     with tab4:
         st.markdown("#### >> ADMIN_CONTROLS")
-        col_hack, col_rotate = st.columns(2)
+        col_hack, col_rotate, col_revoke = st.columns(3)
         
         with col_hack:
             st.error(":: ATTACK SIMULATION ::")
-            st.text("Simulate a 51% Attack or Man-in-the-Middle")
+            st.text("Simulate 51% Attack / Corruption")
             idx = st.number_input("TARGET_BLOCK_INDEX", min_value=1, value=1)
             
             if st.button("INJECT MALICIOUS PAYLOAD"):
                 st.session_state['chain'].simulate_hacking_attempt(idx)
-                st.error(f">> INTEGRITY ALERT: BLOCK {idx} CORRUPTED. HASH MISMATCH DETECTED.")
+                st.error(f">> INTEGRITY ALERT: BLOCK {idx} CORRUPTED.")
 
         with col_rotate:
             st.warning(":: LIFECYCLE MANAGEMENT ::")
-            st.text("Manage Encryption Keys & Forward Secrecy")
+            st.text("Rotate Master Encryption Keys")
             
             if st.button("ROTATE MASTER KEYS"):
                 st.session_state['chain'].rotate_encryption_keys()
                 st.success(">> NEW AES-256 KEYS GENERATED.")
-                st.info(">> OLD KEYS REVOKED (FORWARD SECRECY ACTIVE).")
+
+        with col_revoke:
+            st.info(":: REVOCATION PROTOCOL ::")
+            st.text("Permanently Invalidate Credential")
+            target_h = st.text_input("REVOCATION_HASH_ID")
+            
+            if st.button("EXECUTE REVOCATION"):
+                if target_h:
+                    st.session_state['chain'].revoke_certificate(target_h)
+                    st.success(f">> CERTIFICATE REVOKED PERMANENTLY.")
+                else:
+                    st.error("INPUT HASH REQUIRED")
