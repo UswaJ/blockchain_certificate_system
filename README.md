@@ -67,3 +67,20 @@ Unlike basic blockchain implementations, CertChain integrates a full **Public Ke
 This launches the web-based "Hacker Style" interface.
 ```bash
 python -m streamlit run app.py
+```
+
+### Option 2: CLI Control Panel
+This runs the terminal-based registrar control panel.
+```bash
+python main.py
+```
+
+---
+
+## Free Deployment
+
+For recruiter-facing public hosting, follow:
+
+- `DEPLOY_FREE.md` for full free-hosting instructions
+- `.streamlit/config.toml` for cloud-friendly Streamlit defaults
+- `deploy/oracle/` for Oracle Always Free VM deployment assets

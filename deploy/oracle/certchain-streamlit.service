@@ -1,0 +1,15 @@
+[Unit]
+Description=CertChain Streamlit Service
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/blockchain_certificate_system
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/blockchain_certificate_system/.venv/bin/python -m streamlit run app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -5,3 +5,5 @@ qrcode
 streamlit
 pandas
 colorama
+plotly
+streamlit-lottie
