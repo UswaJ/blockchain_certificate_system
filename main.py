@@ -71,10 +71,10 @@ if __name__ == "__main__":
         chain = SecureBlockchain()
         
         # Auto-Issue a sample certificate so you have something to demo immediately
-        print("\n >> [AUTO] Mining Sample Certificate for Demo...")
-        chain.add_block("Uswa Jamil", "BS Computer Science", "Grades: A A B+", cui_auth)
-        sample_hash = chain.chain[-1].hash
-        print(f" >> [TIP] Copy this Hash for testing: {sample_hash}")
+        #print("\n >> [AUTO] Mining Sample Certificate for Demo...")
+        # chain.add_block("Uswa Jamil", "BS Computer Science", "Grades: A A B+", cui_auth)
+        #sample_hash = chain.chain[-1].hash
+        #print(f" >> [TIP] Copy this Hash for testing: {sample_hash}")
 
         # --- PHASE 4: INTERACTIVE DASHBOARD ---
         while True:

@@ -1,0 +1,103 @@
+{
+    "chain": [
+        {
+            "index": 0,
+            "timestamp": 1765779674.4965012,
+            "data": "Genesis Block",
+            "previous_hash": "0",
+            "hash": "4a0809ea87bd83f8b9148defe65055db0eec9e2b6f90a0772d8322e6c872294cb14e44a452d48730c9a38071c79555b0d0a80b77679eec6f0952221a9bca43ff",
+            "nonce": 0
+        },
+        {
+            "index": 1,
+            "timestamp": 1765779705.310706,
+            "data": {
+                "student_id": "191d5f5c4d55a94fcb9aec94465d612a5019ab777f074dc16737239fe002246e",
+                "enc_degree": "5ede70cc16128aec8702457c2ea8608fd74b9d4f55aa53a0518852c3cdd71508",
+                "enc_transcript": "4f3d7fe91f9755340148",
+                "stream_nonce": "a570c7e384c6cc55",
+                "signature": "306502300fcfd176d6cb3400b48a65a36eb2c158aa44e8b8493c4f00c774b917720bbef0e4a4f48a141ddb49345d738433d32dc30231008f86ba2a767bafebf1b5025c37d76fa1643f1a138a7058aa308a233f15c0ed5a4112ce24b9384ae7011baab04dcab631",
+                "issuer": "CUI_ROOT_CA"
+            },
+            "previous_hash": "4a0809ea87bd83f8b9148defe65055db0eec9e2b6f90a0772d8322e6c872294cb14e44a452d48730c9a38071c79555b0d0a80b77679eec6f0952221a9bca43ff",
+            "hash": "000933ca7f922fbe8b2c0f4df3653c5850eab07637e799e6272396894c6404a23b9e19c27c7a9909885d398591aa7255810fd5651216993e7953e138fc3f0ad5",
+            "nonce": 2729
+        },
+        {
+            "index": 2,
+            "timestamp": 1765779721.3749855,
+            "data": {
+                "student_id": "c064756a6803581eb02e8ae5ff8444c4794ff67ac2a60e59aeb6c9902c1fa8fb",
+                "enc_degree": "1ca487e112184191b9cbaa3d773ba98e4f7cbae95bfe82e8ee360cb88897f065",
+                "enc_transcript": "b039f13d1dd535557a2b",
+                "stream_nonce": "9383c09be0d5f3d7",
+                "signature": "30640230466192434c71f55e0b6627bb000ae63ccdc1e48f2cd34dc4ce0373bffd32aff234f8038e3590eb973cee94eafa34d92202300ade35fe0c9b55c957b61fa38bb75f180a49418e2363c5741681c41b09845133af96b5e7244ddbf2c79d77d0cc0f107b",
+                "issuer": "CUI_ROOT_CA"
+            },
+            "previous_hash": "000933ca7f922fbe8b2c0f4df3653c5850eab07637e799e6272396894c6404a23b9e19c27c7a9909885d398591aa7255810fd5651216993e7953e138fc3f0ad5",
+            "hash": "0007c1e5bfd2b8b6b16762314ebe7ea19722c925677a8b4342c0bf43fed75fe9614a2461f70116b95e9ce6b695d684834cb15f6bf2d973da3c194e9ec9b54b50",
+            "nonce": 1022
+        },
+        {
+            "index": 3,
+            "timestamp": 1765779731.2206986,
+            "data": {
+                "student_id": "933b4883358933fbd69f097191f99f3db2b3c209b2862f1db7a0ee689d556daf",
+                "enc_degree": "fad25821f830ba0108f41d4d42d03aae43288cd4a698f93dece297af75c8927f",
+                "enc_transcript": "e6944ced7316002a16f9",
+                "stream_nonce": "d8e3a88a5729536e",
+                "signature": "3064023007001e47731b7bd152851f62329acedc2e78faf88e5e6071877f62e6e9834ca1a97ca35bc8b7696c24e49165432bb53a0230384ef8b8bbe8a55bd0f6cdbe2fdbffc1c76f8347043bae16d57682ac4d0a2a250ee98175dac3290f6889fed7bf433ee3",
+                "issuer": "CUI_ROOT_CA"
+            },
+            "previous_hash": "0007c1e5bfd2b8b6b16762314ebe7ea19722c925677a8b4342c0bf43fed75fe9614a2461f70116b95e9ce6b695d684834cb15f6bf2d973da3c194e9ec9b54b50",
+            "hash": "0007406741a1b0be998506177108e81d4975fa95ba8b2f1c07e14e2643cb9809e1a29a6ca834328e4004df9b063e4a1a087bb2e8992c8974ce23a063374c427f",
+            "nonce": 4373
+        },
+        {
+            "index": 4,
+            "timestamp": 1765779754.5857959,
+            "data": {
+                "student_id": "7601cf3a3183913b4d7ea5e468137e86e3d90586ccc719ad034df990cf966239",
+                "enc_degree": "0f1e3c527e92250a2516bacec77c4a7840f5a67cce779b2246e6670495640a3b",
+                "enc_transcript": "0663afe7f484b504a94b",
+                "stream_nonce": "faae0d0b1f60e313",
+                "signature": "3066023100f282d6a7ad3c64fea3e3ddf62c06b361424c5dafe43802686d68301222e5238804dbaada3caded0d14ba41e953539e9c023100ab9262bdd2d48557e80b5bc32877e7bcf21d55b4679aa51347f96571a3f7d75d066a88821187170acc3b4721fa84e36a",
+                "issuer": "CUI_ROOT_CA"
+            },
+            "previous_hash": "0007406741a1b0be998506177108e81d4975fa95ba8b2f1c07e14e2643cb9809e1a29a6ca834328e4004df9b063e4a1a087bb2e8992c8974ce23a063374c427f",
+            "hash": "0001822a3e5d5ea7c1c5c9ea588232eea1af8a544840e02d3e0451a2d5886f16043c303312bd4630928f6a12272b4bef1505aba25b375674a68b93d7cff52049",
+            "nonce": 1790
+        },
+        {
+            "index": 5,
+            "timestamp": 1765779773.328196,
+            "data": {
+                "student_id": "c3296220b8ae2d765c360e5006e6bfa32327b481fc22a4c5f0ea39734dd4676e",
+                "enc_degree": "98f5e04ec73a8d8a28969a5e6b97995e02a2670778a820ab8fb277b2a9c5ded8",
+                "enc_transcript": "2c19f9b8af78fd0472cf",
+                "stream_nonce": "287c0ea6628a3a88",
+                "signature": "3064023003ec090aba15c2ff342a08accc10fdc7f226e445916637d2e2108d522a00f8e57de8fc1c225b1fb25232e2caade9e81f02303634af4e4fb407c3c21ab7bb5722bee66bdefee3db93008aca84c739263c9d7c8c7a27f851f9d969935f6918f9f0937e",
+                "issuer": "CUI_ROOT_CA"
+            },
+            "previous_hash": "0001822a3e5d5ea7c1c5c9ea588232eea1af8a544840e02d3e0451a2d5886f16043c303312bd4630928f6a12272b4bef1505aba25b375674a68b93d7cff52049",
+            "hash": "00018c6c97bf5ed83858e3ca291d985bcbdac8a1a453bac4785487d759c2e2f4f2b61fbc1170a900ba3402ffe4429f3718d00327fe5fce5ffee98b94af63e2f8",
+            "nonce": 1346
+        },
+        {
+            "index": 6,
+            "timestamp": 1765779785.6138206,
+            "data": {
+                "student_id": "c3296220b8ae2d765c360e5006e6bfa32327b481fc22a4c5f0ea39734dd4676e",
+                "enc_degree": "a95be12a81069526ab2a91f23ce4228aaab4f2975eaf88eaa441453da6c23478",
+                "enc_transcript": "3924f63724eba2080544",
+                "stream_nonce": "2e39b5dcc5e12aa4",
+                "signature": "306502305fd76c3820f70f0efe991f03d85bce94f222d7bd88ff50f42aab1df259d575e4105b180b40c21855acc347062592a120023100ef7298b9627d29c739caf20e95bfa33e35dd45b7cadc21466b7f3cb822b0722e55ae63dde7006fb9e9a92f8b40862ec4",
+                "issuer": "CUI_ROOT_CA"
+            },
+            "previous_hash": "00018c6c97bf5ed83858e3ca291d985bcbdac8a1a453bac4785487d759c2e2f4f2b61fbc1170a900ba3402ffe4429f3718d00327fe5fce5ffee98b94af63e2f8",
+            "hash": "000ffd3ff7825734bfee2c9629ad22815bada09a867948915d1868a9dc3b4e2d33b8e219da429dbeee2843b01b9250550ba6bb6ce934e691220fc81f0885ab7a",
+            "nonce": 7023
+        }
+    ],
+    "revoked": []
+}
